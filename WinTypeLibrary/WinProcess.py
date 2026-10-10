@@ -420,30 +420,30 @@ def GetByPid(Pid:int) -> dict:
     # ---------------- RESULT ----------------
 
     return {
-        PID: Pid,
-        name: name,
-        path: path,
-        parent_pid: parent_pid,
+        "PID": Pid,
+        "name": name,
+        "path": path,
+        "parent_pid": parent_pid,
 
-        is_running: is_running,
-        architecture: architecture,
+        "is_running": is_running,
+        "architecture": architecture,
 
-        user: user,
-        session_id: session_id,
-        integrity_level: integrity_level,
-        is_elevated: is_elevated,
+        "user": user,
+        "session_id": session_id,
+        "integrity_level": integrity_level,
+        "is_elevated": is_elevated,
 
-        memory: memory,
-        cpu: cpu,
+        "memory": memory,
+        "cpu": cpu,
 
-        threads: threads,
-        modules: modules,
-        windows: windows,
+        "threads": threads,
+        "modules": modules,
+        "windows": windows,
 
-        priority: priority,
-        affinity: affinity,
+        "priority": priority,
+        "affinity": affinity,
 
-        handle: handle
+        "handle": handle
     }
 def GetPidForName(Name:str) -> dict:
     if not isinstance(Name, str):
@@ -509,25 +509,25 @@ PEACES GetByPid FUNCTIONS
 =============================
 """
 def GetName(Pid: int) -> str:
-    return Get(Pid)["name"]
+    return GetByPid(Pid)["name"]
 def GetPath(Pid: int) -> str | None:
-    return Get(Pid)["path"]
+    return GetByPid(Pid)["path"]
 def GetParentPID(Pid: int) -> int | None:
-    return Get(Pid)["parent_pid"]
+    return GetByPid(Pid)["parent_pid"]
 def GetArchitecture(Pid: int) -> str | None:
-    return Get(Pid)["architecture"]
+    return GetByPid(Pid)["architecture"]
 def GetPriority(Pid: int) -> int | None:
-    return Get(Pid)["priority"]
+    return GetByPid(Pid)["priority"]
 def GetAffinity(Pid: int) -> dict | None:
-    return Get(Pid)["affinity"]
+    return GetByPid(Pid)["affinity"]
 def GetMemory(Pid: int) -> dict | None:
-    return Get(Pid)["memory"]
+    return GetByPid(Pid)["memory"]
 def GetThreads(Pid: int) -> list:
-    return Get(Pid)["threads"]
+    return GetByPid(Pid)["threads"]
 def GetModules(Pid: int) -> list:
-    return Get(Pid)["modules"]
+    return GetByPid(Pid)["modules"]
 def GetWindows(Pid: int) -> list:
-    return Get(Pid)["windows"]
+    return GetByPid(Pid)["windows"]
 def List() -> list[dict]:
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
 
@@ -593,198 +593,127 @@ def List() -> list[dict]:
 ENABLE/DISABLE/GET PRIVILEGE FUNCTIONS
 =============================
 """
-def EnablePrivilege(PID, *Privileges):
-    import ctypes
-    from ctypes import wintypes
+def _ChangePrivileges(PID: int, Enable: bool, *Privileges: str) -> dict:
+    """Включает или отключает перечисленные privileges в токене процесса."""
+    if not isinstance(PID, int) or isinstance(PID, bool):
+        raise TypeError("PID must be an integer")
+    if PID <= 0:
+        raise ValueError("PID must be greater than zero")
     if not Privileges:
-        raise ValueError("AT least one privilege required")
-    kernel32 = ctypes.WinDLL(
-        "kernel32",
-        use_last_error=True
-    )
+        raise ValueError("At least one privilege is required")
+    if not all(isinstance(name, str) and name.strip() for name in Privileges):
+        raise TypeError("Privilege names must be non-empty strings")
 
-    advapi32 = ctypes.WinDLL(
-        "advapi32",
-        use_last_error=True
-    )
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    advapi32 = ctypes.WinDLL("advapi32", use_last_error=True)
 
-    PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
-
+    PROCESS_QUERY_INFORMATION = 0x0400
     TOKEN_QUERY = 0x0008
     TOKEN_ADJUST_PRIVILEGES = 0x0020
-
-    TokenPrivileges = 3
-
-    SE_PRIVILEGE_ENABLED_BY_DEFAULT = 0x00000001
     SE_PRIVILEGE_ENABLED = 0x00000002
-    SE_PRIVILEGE_REMOVED = 0x00000004
-    SE_PRIVILEGE_USED_FOR_ACCESS = 0x80000000
-
     ERROR_NOT_ALL_ASSIGNED = 1300
 
     class LUID(ctypes.Structure):
         _fields_ = [
             ("LowPart", wintypes.DWORD),
-            ("HighPart", wintypes.LONG)
+            ("HighPart", wintypes.LONG),
         ]
 
     class LUID_AND_ATTRIBUTES(ctypes.Structure):
         _fields_ = [
             ("Luid", LUID),
-            ("Attributes", wintypes.DWORD)
+            ("Attributes", wintypes.DWORD),
         ]
 
     class TOKEN_PRIVILEGES(ctypes.Structure):
         _fields_ = [
             ("PrivilegeCount", wintypes.DWORD),
-            ("Privileges", LUID_AND_ATTRIBUTES)
+            ("Privileges", LUID_AND_ATTRIBUTES),
         ]
 
     kernel32.OpenProcess.argtypes = [
-        wintypes.DWORD,
-        wintypes.BOOL,
-        wintypes.DWORD
+        wintypes.DWORD, wintypes.BOOL, wintypes.DWORD
     ]
-
     kernel32.OpenProcess.restype = wintypes.HANDLE
-
-    kernel32.CloseHandle.argtypes = [
-        wintypes.HANDLE
-    ]
-
+    kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
     kernel32.CloseHandle.restype = wintypes.BOOL
 
     advapi32.OpenProcessToken.argtypes = [
-        wintypes.HANDLE,
-        wintypes.DWORD,
-        ctypes.POINTER(wintypes.HANDLE)
+        wintypes.HANDLE, wintypes.DWORD, ctypes.POINTER(wintypes.HANDLE)
     ]
-
     advapi32.OpenProcessToken.restype = wintypes.BOOL
-
     advapi32.LookupPrivilegeValueW.argtypes = [
-        wintypes.LPCWSTR,
-        wintypes.LPCWSTR,
-        ctypes.POINTER(LUID)
+        wintypes.LPCWSTR, wintypes.LPCWSTR, ctypes.POINTER(LUID)
     ]
-
     advapi32.LookupPrivilegeValueW.restype = wintypes.BOOL
-
     advapi32.AdjustTokenPrivileges.argtypes = [
-        wintypes.HANDLE,
-        wintypes.BOOL,
-        ctypes.POINTER(TOKEN_PRIVILEGES),
-        wintypes.DWORD,
-        ctypes.c_void_p,
-        ctypes.c_void_p
+        wintypes.HANDLE, wintypes.BOOL, ctypes.POINTER(TOKEN_PRIVILEGES),
+        wintypes.DWORD, ctypes.c_void_p, ctypes.c_void_p
     ]
-
     advapi32.AdjustTokenPrivileges.restype = wintypes.BOOL
 
-    advapi32.GetTokenInformation.argtypes = [
-        wintypes.HANDLE,
-        wintypes.DWORD,
-        ctypes.c_void_p,
-        wintypes.DWORD,
-        ctypes.POINTER(wintypes.DWORD)
-    ]
+    success_key = "Enabled" if Enable else "Disabled"
+    failure_key = "NotEnabled" if Enable else "NotDisabled"
+    result = {success_key: [], failure_key: []}
 
-    advapi32.GetTokenInformation.restype = wintypes.BOOL
-
-    advapi32.LookupPrivilegeNameW.argtypes = [
-        wintypes.LPCWSTR,
-        ctypes.POINTER(LUID),
-        wintypes.LPWSTR,
-        ctypes.POINTER(wintypes.DWORD)
-    ]
-
-    advapi32.LookupPrivilegeNameW.restype = wintypes.BOOL
-
-    names = Privileges
-
-    result = {
-        "Enabled": [],
-        "NotEnabled": []
-    }
-
-    if not all(isinstance(name, str) and name for name in names):
-        raise TypeError("Privilege names must be non-empty strings")
-
-    process = kernel32.OpenProcess(
-        PROCESS_QUERY_LIMITED_INFORMATION,
-        False,
-        PID
-    )
-
+    process = kernel32.OpenProcess(PROCESS_QUERY_INFORMATION, False, PID)
     if not process:
-        error = ctypes.WinError(ctypes.get_last_error())
-        result["NotEnabled"].extend(
-            (name, str(error)) for name in names
-        )
+        error = str(ctypes.WinError(ctypes.get_last_error()))
+        result[failure_key].extend((name, error) for name in Privileges)
         return result
 
     token = wintypes.HANDLE()
-
     try:
         if not advapi32.OpenProcessToken(
-            process,
-            TOKEN_QUERY | TOKEN_ADJUST_PRIVILEGES,
-            ctypes.byref(token)
+            process, TOKEN_QUERY | TOKEN_ADJUST_PRIVILEGES, ctypes.byref(token)
         ):
-            error = ctypes.WinError(ctypes.get_last_error())
-            result["NotEnabled"].extend(
-                (name, str(error)) for name in names
-            )
+            error = str(ctypes.WinError(ctypes.get_last_error()))
+            result[failure_key].extend((name, error) for name in Privileges)
             return result
 
-        for name in names:
+        for name in Privileges:
             try:
                 luid = LUID()
-
                 if not advapi32.LookupPrivilegeValueW(
                     None, name, ctypes.byref(luid)
                 ):
                     raise ctypes.WinError(ctypes.get_last_error())
 
-                privileges = TOKEN_PRIVILEGES()
-                privileges.PrivilegeCount = 1
-                privileges.Privileges.Luid = luid
-                privileges.Privileges.Attributes = SE_PRIVILEGE_ENABLED
+                tp = TOKEN_PRIVILEGES()
+                tp.PrivilegeCount = 1
+                tp.Privileges.Luid = luid
+                tp.Privileges.Attributes = SE_PRIVILEGE_ENABLED if Enable else 0
 
                 ctypes.set_last_error(0)
-
-                success = advapi32.AdjustTokenPrivileges(
-                    token,
-                    False,
-                    ctypes.byref(privileges),
-                    0,
-                    None,
-                    None
+                ok = advapi32.AdjustTokenPrivileges(
+                    token, False, ctypes.byref(tp), 0, None, None
                 )
+                error_code = ctypes.get_last_error()
 
-                error = ctypes.get_last_error()
-
-                if not success:
-                    raise ctypes.WinError(error)
-
-                if error == ERROR_NOT_ALL_ASSIGNED:
+                if not ok:
+                    raise ctypes.WinError(error_code)
+                if error_code == ERROR_NOT_ALL_ASSIGNED:
                     raise PermissionError(
-                        "Privilege is not present in token"
+                        f"{name} is not present in the process token"
                     )
 
-                result["Enabled"].append(name)
-
+                result[success_key].append(name)
+            except (OSError, PermissionError, ValueError) as error:
+                result[failure_key].append((name, str(error)))
             except Exception as error:
-                result["NotEnabled"].append((name, str(error)))
+                result[failure_key].append((name, str(error)))
 
         return result
-
     finally:
         if token:
             kernel32.CloseHandle(token)
         kernel32.CloseHandle(process)
-def DisablePrivilege(PID:int,Privilege:str,*Privileges) -> bool:
-    pass
+def EnablePrivilege(PID: int, *Privileges: str) -> dict:
+    """Включает privileges у процесса PID."""
+    return _ChangePrivileges(PID, True, *Privileges)
+def DisablePrivilege(PID: int, *Privileges: str) -> dict:
+    """Отключает privileges у процесса PID."""
+    return _ChangePrivileges(PID, False, *Privileges)
 def GetPrivileges(PID):
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
     advapi32 = ctypes.WinDLL("advapi32", use_last_error=True)
