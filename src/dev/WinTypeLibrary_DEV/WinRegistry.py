@@ -74,7 +74,11 @@ ERROR_NO_MORE_ITEMS = 259
 ERROR_FILE_NOT_FOUND = 2
 ERROR_PATH_NOT_FOUND = 3
 ERROR_MORE_DATA = 234
-
+__all__ = [
+    "CreateKey", "SetValue", "GetValue", "KeyExists", "ValueExists",
+    "DeleteValue", "DeleteSection", "ListSection",
+    "HKCR", "HKCU", "HKLM", "HKU", "HKCC",
+]
 
 def _split_path(Path):
     if not isinstance(Path, str) or not Path.strip():
@@ -92,8 +96,6 @@ def _split_path(Path):
     if root is None:
         raise ValueError(f"Unknown registry root: {root_name}")
     return root, subkey if separator else ""
-
-
 def _open_key(Path, Access):
     if advapi32 is None:
         raise OSError("WinRegistry is available only on Windows")
@@ -107,8 +109,6 @@ def _open_key(Path, Access):
     if status:
         raise OSError(status, f"Cannot open registry key: {Path}")
     return key, True
-
-
 def CreateKey(Path):
     """Create a registry key and missing intermediate keys."""
     root, subkey = _split_path(Path)
@@ -121,8 +121,6 @@ def CreateKey(Path):
         raise OSError(status, f"Cannot create registry key: {Path}")
     advapi32.RegCloseKey(key)
     return True
-
-
 def SetValue(Path, Name, Value, Type=None):
     """Create/update a value. Type may be 'SZ', 'DWORD', 'BINARY', etc."""
     if not isinstance(Name, str):
@@ -189,8 +187,6 @@ def SetValue(Path, Name, Value, Type=None):
         if close:
             advapi32.RegCloseKey(key)
     return True
-
-
 def GetValue(Path, Name):
     """Return (value, type-name), e.g. (123, 'REG_DWORD')."""
     key, close = _open_key(Path, KEY_QUERY_VALUE)
@@ -221,8 +217,6 @@ def GetValue(Path, Name):
     finally:
         if close:
             advapi32.RegCloseKey(key)
-
-
 def KeyExists(Path):
     """Return whether a registry key exists."""
     try:
@@ -232,8 +226,6 @@ def KeyExists(Path):
         return True
     except FileNotFoundError:
         return False
-
-
 def ValueExists(Path, Name):
     """Return whether a value exists in a registry key."""
     try:
@@ -241,8 +233,6 @@ def ValueExists(Path, Name):
         return True
     except FileNotFoundError:
         return False
-
-
 def DeleteValue(Path, Name):
     """Delete a value (parameter) from a registry key."""
     key, close = _open_key(Path, KEY_SET_VALUE)
@@ -256,8 +246,6 @@ def DeleteValue(Path, Name):
     finally:
         if close:
             advapi32.RegCloseKey(key)
-
-
 def DeleteSection(Path):
     """Recursively delete a registry key, including all its subkeys and values."""
     root, subkey = _split_path(Path)
@@ -269,8 +257,6 @@ def DeleteSection(Path):
     if status:
         raise OSError(status, f"Cannot recursively delete registry section: {Path}")
     return True
-
-
 def ListSection(Path):
     """List immediate contents as ('name', 'section') or ('name', 'key', type, value)."""
     key, close = _open_key(Path, KEY_READ | KEY_ENUMERATE_SUB_KEYS | KEY_QUERY_VALUE)
@@ -340,15 +326,6 @@ def ListSection(Path):
     finally:
         if close:
             advapi32.RegCloseKey(key)
-
-
-__all__ = [
-    "CreateKey", "SetValue", "GetValue", "KeyExists", "ValueExists",
-    "DeleteValue", "DeleteSection", "ListSection",
-    "HKCR", "HKCU", "HKLM", "HKU", "HKCC",
-]
-
-
 def _split_value_path(ValuePath):
     """Split a full registry value path into its key path and value name."""
     if not isinstance(ValuePath, str) or not ValuePath.strip():
@@ -358,8 +335,6 @@ def _split_value_path(ValuePath):
     if separator < 0 or separator == len(normalized) - 1:
         raise ValueError("Value path must include a key path and value name")
     return normalized[:separator], normalized[separator + 1:]
-
-
 def CopyValue(CopyPath, EndPath):
     """Copy a registry value using full paths: source-key\\name, destination-key\\name.
 
@@ -379,8 +354,6 @@ def CopyValue(CopyPath, EndPath):
     value, value_type = GetValue(source_key, source_name)
     SetValue(dest_key, dest_name, value, value_type)
     return True
-
-
 def CopySection(CopyPath, EndPath):
     """Recursively copy a registry section. Destination section must not exist."""
     if not KeyExists(CopyPath):
@@ -406,10 +379,3 @@ def CopySection(CopyPath, EndPath):
             pass
         raise
     return True
-
-
-__all__ = [
-    "CreateKey", "SetValue", "GetValue", "KeyExists", "ValueExists",
-    "DeleteValue", "DeleteSection", "ListSection", "CopySection", "CopyValue",
-    "HKCR", "HKCU", "HKLM", "HKU", "HKCC",
-]
