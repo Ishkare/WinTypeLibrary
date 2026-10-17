@@ -8,7 +8,7 @@
   - [License](#license)
 - [Project Tree](#project-tree)
 - [Docomentation of modules](#modules-documentation)
-[This library on PyPi](#pypi)
+- [This library on PyPi](#pypi)
 
 
 
