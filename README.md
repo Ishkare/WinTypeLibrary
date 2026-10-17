@@ -3,4 +3,6 @@
 
 [Документация на русском](doc/ru/README_Ru_Main.md)
 
+
+# This library logo
 ![](src/assets/WTL_logo.png)
