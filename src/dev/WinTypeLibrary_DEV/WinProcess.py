@@ -557,7 +557,7 @@ def List() -> list[dict]:
     if snapshot == INVALID_HANDLE_VALUE:
         raise OSError(
             ctypes.get_last_error(),
-            "Не удалось получить список процессов"
+            "Failed to retrieve the list of processes"
         )
 
     processes = []

@@ -1,2 +1,6 @@
 *.test
+*.zip
+*.rar
+
+
 .idea/

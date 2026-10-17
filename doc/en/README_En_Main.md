@@ -1,5 +1,5 @@
 # English documentation of WinTypeLibrary _(WTL)_
-## **content**
+## **Content**
 - [Describtion](#describtion-wintypelibrary-_wtl_)
   - [Main Features](#main-features) 
   - [Project Status](#project-status)
