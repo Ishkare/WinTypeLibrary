@@ -8,6 +8,7 @@
   - [License](#license)
 - [Project Tree](#project-tree)
 - [Docomentation of modules](#modules-documentation)
+[This library on PyPi]()
 
 
 
@@ -98,4 +99,7 @@ WinTypeLibrary is distributed under the MIT License. See the [`LICENSE`](../../L
 - [WinProces.py](README_En_WinProcess.md)
 - [WinRegistry.py](README_En_WinRegistry.md)
 
+### PyPi
+
+**_Currentry, there are no releases of this library on PyPi_**
 
