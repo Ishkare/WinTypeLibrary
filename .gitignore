@@ -1,6 +1,8 @@
 *.test
 *.zip
 *.rar
+*.off
 
 
 .idea/
+__pycache__/

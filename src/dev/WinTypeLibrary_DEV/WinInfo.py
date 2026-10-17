@@ -1,64 +1,42 @@
+"""Windows version and interpreter architecture helpers."""
+
 import ctypes
+import sys
 from ctypes import wintypes
-"""
-=============================
-BOOL FUNCTIONS
-=============================
-"""
-def IsWin7() -> bool:
-    if WinVersion()=="Win7":
-        return True
-    return False
-def IsWin8() -> bool:
-    if WinVersion()=="Win8":
-        return True
-    return False
-def IsWin8_1() -> bool:
-    if WinVersion()=="Win8.1":
-        return True
-    return False
-def IsWin10() -> bool:
-    if WinVersion()=="Win10":
-        return True
-    return False
-def IsWin11() -> bool:
-    if WinVersion()=="Win11":
-        return True
-    return False
-def Is64Bit() -> bool:
-    if Bits() == 64:
-        return True
-    return False
-def Is32Bit() -> bool:
-    if Bits() == 32:
-        return True
-    return False
-"""
-=============================
-STRING FUNCTIONS
-=============================
-"""
+
+
 def WinVersion() -> str:
-    Version=sys.getwindowsversion()
-    if Version.major == 6 :
-        if Version.minor == 1:
-            return "Win7"
-        if Version.minor == 2:
-            return "Win8"
-        if Version.minor == 3:
-            return "Win8.1"
-    elif Version.major == 10:
-        if Version.build >= 22000:
-            return "Win11"
-        else:
-            return "Win10"
+    """Return a friendly Windows version name, or ``Unknown``."""
+    if sys.platform != "win32":
+        return "Unknown"
+    version = sys.getwindowsversion()
+    if version.major == 6:
+        return {1: "Win7", 2: "Win8", 3: "Win8.1"}.get(version.minor, "Unknown")
+    if version.major == 10:
+        return "Win11" if version.build >= 22000 else "Win10"
     return "Unknown"
 
-"""
-=============================
-INT FUNCTIONS
-=============================
-"""
+
+def IsWin7() -> bool:
+    return WinVersion() == "Win7"
+
+
+def IsWin8() -> bool:
+    return WinVersion() == "Win8"
+
+
+def IsWin8_1() -> bool:
+    return WinVersion() == "Win8.1"
+
+
+def IsWin10() -> bool:
+    return WinVersion() == "Win10"
+
+
+def IsWin11() -> bool:
+    return WinVersion() == "Win11"
+
+
 def Bits() -> int():
     if ctypes.sizeof(ctypes.c_void_p)==8:
         return 64
@@ -70,3 +48,11 @@ def Bits() -> int():
     ):
         return 32
     return 64 if is_wow64.value else 32
+
+
+def Is64Bit() -> bool:
+    return Bits() == 64
+
+
+def Is32Bit() -> bool:
+    return Bits() == 32

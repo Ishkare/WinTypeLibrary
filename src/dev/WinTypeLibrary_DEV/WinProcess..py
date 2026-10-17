@@ -509,25 +509,25 @@ PEACES GetByPid FUNCTIONS
 =============================
 """
 def GetName(Pid: int) -> str:
-    return GetByPid(Pid)["name"]
+    return Get(Pid)["name"]
 def GetPath(Pid: int) -> str | None:
-    return GetByPid(Pid)["path"]
+    return Get(Pid)["path"]
 def GetParentPID(Pid: int) -> int | None:
-    return GetByPid(Pid)["parent_pid"]
+    return Get(Pid)["parent_pid"]
 def GetArchitecture(Pid: int) -> str | None:
-    return GetByPid(Pid)["architecture"]
+    return Get(Pid)["architecture"]
 def GetPriority(Pid: int) -> int | None:
-    return GetByPid(Pid)["priority"]
+    return Get(Pid)["priority"]
 def GetAffinity(Pid: int) -> dict | None:
-    return GetByPid(Pid)["affinity"]
+    return Get(Pid)["affinity"]
 def GetMemory(Pid: int) -> dict | None:
-    return GetByPid(Pid)["memory"]
+    return Get(Pid)["memory"]
 def GetThreads(Pid: int) -> list:
-    return GetByPid(Pid)["threads"]
+    return Get(Pid)["threads"]
 def GetModules(Pid: int) -> list:
-    return GetByPid(Pid)["modules"]
+    return Get(Pid)["modules"]
 def GetWindows(Pid: int) -> list:
-    return GetByPid(Pid)["windows"]
+    return Get(Pid)["windows"]
 def List() -> list[dict]:
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
 
@@ -557,7 +557,7 @@ def List() -> list[dict]:
     if snapshot == INVALID_HANDLE_VALUE:
         raise OSError(
             ctypes.get_last_error(),
-            "Failed to retrieve the list of processes"
+            "Не удалось получить список процессов"
         )
 
     processes = []
@@ -708,12 +708,18 @@ def _ChangePrivileges(PID: int, Enable: bool, *Privileges: str) -> dict:
         if token:
             kernel32.CloseHandle(token)
         kernel32.CloseHandle(process)
+
+
 def EnablePrivilege(PID: int, *Privileges: str) -> dict:
     """Включает privileges у процесса PID."""
     return _ChangePrivileges(PID, True, *Privileges)
+
+
 def DisablePrivilege(PID: int, *Privileges: str) -> dict:
     """Отключает privileges у процесса PID."""
     return _ChangePrivileges(PID, False, *Privileges)
+
+
 def GetPrivileges(PID):
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
     advapi32 = ctypes.WinDLL("advapi32", use_last_error=True)
