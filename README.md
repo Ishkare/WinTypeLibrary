@@ -3,4 +3,4 @@
 
 [Документация на русском](doc/ru/README_Ru_Main.md)
 
-![](assets/WTL_logo.png)
+![](src/assets/WTL_logo.png)
