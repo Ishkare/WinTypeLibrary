@@ -82,7 +82,7 @@ WinTypeLibrary is distributed under the MIT License. See the [`LICENSE`](../../L
   - [beta](../../src/beta) <- here is beta package **#NON-TESTED**
   - [src](../../src) <- main project's folder
     - [dev](../../src/dev) <- develop folder
-      - [WinTypeLibrary_DEV](../../src/dev/WinTypeLibrary_DEV) <-DON'D DOWNLOAD THIS PACKAGE it's non beta
+      - [WinTypeLibrary_DEV](../../src/dev/WinTypeLibrary) <-DON'D DOWNLOAD THIS PACKAGE it's non beta
     - [releases](../../src/releases)
       - [v-1.0.1 x64](../../src/releases/v-1.0.1%20x64)
         - [.whl](../../src/releases/v-1.0.1%20x64/.whl) <- ready-made lib for pip install
