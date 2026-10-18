@@ -708,18 +708,12 @@ def _ChangePrivileges(PID: int, Enable: bool, *Privileges: str) -> dict:
         if token:
             kernel32.CloseHandle(token)
         kernel32.CloseHandle(process)
-
-
 def EnablePrivilege(PID: int, *Privileges: str) -> dict:
     """Включает privileges у процесса PID."""
     return _ChangePrivileges(PID, True, *Privileges)
-
-
 def DisablePrivilege(PID: int, *Privileges: str) -> dict:
     """Отключает privileges у процесса PID."""
     return _ChangePrivileges(PID, False, *Privileges)
-
-
 def GetPrivileges(PID):
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
     advapi32 = ctypes.WinDLL("advapi32", use_last_error=True)
