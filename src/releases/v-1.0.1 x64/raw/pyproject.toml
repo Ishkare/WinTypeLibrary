@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "WinTypeLibrary"
+version = "1.0.1"
+description = "The WinTypeLibrary"
+authors = [{ name = "Ishkare"}]
+license = "MIT"
+readme = "README.md"
+requires-python = ">= 3.10"
+keywords = ["Windows","debug","debugging","memory","mem","process","regedit","registry","winapi"]
+classifiers = [
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: Microsoft :: Windows",
+    "Topic :: Software Development :: Libraries :: Python Modules"
+]
+dependencies =[]
+
+[project.urls]
+Repository = "https://github.com/Ishkare/WinTypeLibrary"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["WinTypeLibrary"]
