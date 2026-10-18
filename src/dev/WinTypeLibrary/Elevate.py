@@ -22,8 +22,6 @@ def IsAdmin() -> bool:
         return bool(advapi32.GetTokenInformation(token, 20, ctypes.byref(elevation), ctypes.sizeof(elevation), ctypes.byref(returned)) and elevation.value)
     finally:
         kernel32.CloseHandle(token)
-
-
 def Elevator(FileName=None, *args) -> bool:
     """Request UAC elevation for a program; return True if launched."""
     if sys.platform != "win32":
@@ -37,8 +35,6 @@ def Elevator(FileName=None, *args) -> bool:
     if result is None or result <= 32:
         raise ElevationError(f"Could not start elevated process (ShellExecuteW result: {result})")
     return True
-
-
 def _quote_arg(value: str) -> str:
     """Quote a command-line argument using Windows-compatible escaping."""
     import subprocess

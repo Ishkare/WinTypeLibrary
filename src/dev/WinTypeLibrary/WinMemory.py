@@ -8,7 +8,6 @@ import ctypes
 import struct
 from ctypes import wintypes
 __all__ = ['GetSection', 'GetSections', 'GetModules', 'GetModuleInfo', 'GetMemoryMap', 'GetMemoryInfo', 'GetProcessArchitecture', 'ReadMemory', 'ReadInt', 'ReadFloat', 'ReadDouble', 'ReadString', 'ReadPointer', 'ScanMemory', 'FindValue', 'CompareMemory', 'IsAddressValid', 'DumpSection', 'DumpModule', 'DumpProcess', 'GetDumpInfo', 'WriteMemory', 'WriteInt', 'WriteFloat', 'WriteString', 'ProtectMemory', 'AllocMemory', 'FreeMemory', 'GetPointerSize', 'GetMemoryStats', 'ReadMemorySafe', 'ScanModule', 'DumpRegion', 'ReadDump', 'CanReadMemory', 'GetPageSize']
-
 def _winerror(message):
     if not hasattr(ctypes, 'WinDLL'):
         kernel32 = None
@@ -680,7 +679,6 @@ def GetSections(PID, ModuleName=None):
         return sections
     finally:
         kernel32.CloseHandle(process)
-
 def _require_windows():
     if not hasattr(ctypes, 'WinDLL'):
         kernel32 = None
@@ -751,7 +749,6 @@ def _require_windows():
         kernel32.VirtualProtectEx.restype = wintypes.BOOL
     if kernel32 is None:
         raise OSError('This function is only available on Windows')
-
 def GetModules(PID):
     """Return the list of loaded process modules (EXE/DLL)."""
     if not hasattr(ctypes, 'WinDLL'):
@@ -825,7 +822,6 @@ def GetModules(PID):
     if not isinstance(PID, int) or PID <= 0:
         raise ValueError('PID must be a positive integer')
     return _list_modules(PID)
-
 def GetModuleInfo(PID, ModuleName):
     """Return module information by name or full path; return an empty dictionary if not found."""
     if not hasattr(ctypes, 'WinDLL'):
@@ -902,7 +898,6 @@ def GetModuleInfo(PID, ModuleName):
         if module['ModuleName'].casefold() == wanted or module['ModulePath'].casefold() == wanted:
             return module.copy()
     return {}
-
 def GetMemoryMap(PID):
     """Enumerate the process virtual-memory regions."""
     if not hasattr(ctypes, 'WinDLL'):
@@ -999,7 +994,6 @@ def GetMemoryMap(PID):
         return regions
     finally:
         kernel32.CloseHandle(process)
-
 def GetMemoryInfo(PID, Address):
     """Return information about the region containing Address, or an empty dictionary."""
     if not hasattr(ctypes, 'WinDLL'):
@@ -1073,7 +1067,6 @@ def GetMemoryInfo(PID, Address):
         if region['BaseAddress'] <= Address < region['BaseAddress'] + region['RegionSize']:
             return region
     return {}
-
 def GetProcessArchitecture(PID):
     """Return 'x86', 'x64', or 'ARM64' when detectable through the Windows API."""
     if not hasattr(ctypes, 'WinDLL'):
@@ -1166,7 +1159,6 @@ def GetProcessArchitecture(PID):
         return 'x64' if ctypes.sizeof(ctypes.c_void_p) == 8 else 'x86'
     finally:
         kernel32.CloseHandle(process)
-
 def ReadMemory(PID, Address, Size):
     """Read Size bytes from the process; raise OSError if the read is incomplete."""
     if not hasattr(ctypes, 'WinDLL'):
@@ -1246,7 +1238,6 @@ def ReadMemory(PID, Address, Size):
         return _read_memory(process, Address, Size)
     finally:
         kernel32.CloseHandle(process)
-
 def ReadInt(PID, Address, Size=4, Signed=False):
     if not hasattr(ctypes, 'WinDLL'):
         kernel32 = None
@@ -1318,7 +1309,6 @@ def ReadInt(PID, Address, Size=4, Signed=False):
     if Size not in (1, 2, 4, 8):
         raise ValueError('Size must be 1, 2, 4, or 8')
     return int.from_bytes(ReadMemory(PID, Address, Size), 'little', signed=Signed)
-
 def ReadFloat(PID, Address):
     if not hasattr(ctypes, 'WinDLL'):
         kernel32 = None
@@ -1388,7 +1378,6 @@ def ReadFloat(PID, Address):
         kernel32.VirtualProtectEx.argtypes = [wintypes.HANDLE, ctypes.c_void_p, ctypes.c_size_t, wintypes.DWORD, ctypes.POINTER(wintypes.DWORD)]
         kernel32.VirtualProtectEx.restype = wintypes.BOOL
     return struct.unpack('<f', ReadMemory(PID, Address, 4))[0]
-
 def ReadDouble(PID, Address):
     if not hasattr(ctypes, 'WinDLL'):
         kernel32 = None
@@ -1458,7 +1447,6 @@ def ReadDouble(PID, Address):
         kernel32.VirtualProtectEx.argtypes = [wintypes.HANDLE, ctypes.c_void_p, ctypes.c_size_t, wintypes.DWORD, ctypes.POINTER(wintypes.DWORD)]
         kernel32.VirtualProtectEx.restype = wintypes.BOOL
     return struct.unpack('<d', ReadMemory(PID, Address, 8))[0]
-
 def ReadString(PID, Address, Size, Encoding='utf-8'):
     if not hasattr(ctypes, 'WinDLL'):
         kernel32 = None
@@ -1528,7 +1516,6 @@ def ReadString(PID, Address, Size, Encoding='utf-8'):
         kernel32.VirtualProtectEx.argtypes = [wintypes.HANDLE, ctypes.c_void_p, ctypes.c_size_t, wintypes.DWORD, ctypes.POINTER(wintypes.DWORD)]
         kernel32.VirtualProtectEx.restype = wintypes.BOOL
     return ReadMemory(PID, Address, Size).split(b'\x00', 1)[0].decode(Encoding, errors='replace')
-
 def ReadPointer(PID, Address):
     if not hasattr(ctypes, 'WinDLL'):
         kernel32 = None
@@ -1600,7 +1587,6 @@ def ReadPointer(PID, Address):
     arch = GetProcessArchitecture(PID)
     size = 4 if arch == 'x86' else 8
     return int.from_bytes(ReadMemory(PID, Address, size), 'little')
-
 def CompareMemory(PID, Address, Data):
     if not hasattr(ctypes, 'WinDLL'):
         kernel32 = None
@@ -1672,7 +1658,6 @@ def CompareMemory(PID, Address, Data):
     if not isinstance(Data, (bytes, bytearray, memoryview)):
         raise TypeError('Data must be a bytes-like object')
     return ReadMemory(PID, Address, len(Data)) == bytes(Data)
-
 def IsAddressValid(PID, Address):
     """Return True if the address is in a committed region without NOACCESS/GUARD protection."""
     if not hasattr(ctypes, 'WinDLL'):
@@ -1744,7 +1729,6 @@ def IsAddressValid(PID, Address):
         kernel32.VirtualProtectEx.restype = wintypes.BOOL
     info = GetMemoryInfo(PID, Address)
     return bool(info and info['State'] == MEM_COMMIT and (not info['Protect'] & (PAGE_NOACCESS | PAGE_GUARD)))
-
 def ScanMemory(PID, Pattern):
     """Find all exact occurrences of a byte pattern in readable regions."""
     if not hasattr(ctypes, 'WinDLL'):
@@ -1846,7 +1830,6 @@ def ScanMemory(PID, Pattern):
             overlap = data[-(len(pattern) - 1):] if len(pattern) > 1 else b''
             offset += count
     return matches
-
 def FindValue(PID, Value, Type='int'):
     """Find a value: Type can be 'int' (4 bytes), 'float', 'double', 'bytes', or 'string'."""
     if not hasattr(ctypes, 'WinDLL'):
@@ -1929,7 +1912,6 @@ def FindValue(PID, Value, Type='int'):
     else:
         raise ValueError('Type must be int, float, double, bytes, or string')
     return ScanMemory(PID, pattern)
-
 def _dump_regions(PID, SavePath, regions):
     """WTMEM1 format: header, record count, then each region address, size, and data."""
     if not hasattr(ctypes, 'WinDLL'):
@@ -2024,7 +2006,6 @@ def _dump_regions(PID, SavePath, regions):
         file.seek(count_pos)
         file.write(struct.pack('<I', written))
     return {'Path': os.path.abspath(SavePath), 'Chunks': written, 'Format': 'WTMEM1'}
-
 def DumpProcess(PID, DmpFormat=False, SavePath=None):
     """Create a process dump.
 
@@ -2147,7 +2128,6 @@ def DumpProcess(PID, DmpFormat=False, SavePath=None):
             return {'PID': PID, 'Path': os.path.abspath(SavePath), 'Format': 'WindowsMinidump', 'Size': os.path.getsize(SavePath)}
     finally:
         kernel32.CloseHandle(process)
-
 def DumpSection(PID, SectionName, SavePath):
     """Save a PE section from the main executable to a file; return False if not found."""
     if not hasattr(ctypes, 'WinDLL'):
@@ -2223,7 +2203,6 @@ def DumpSection(PID, SectionName, SavePath):
     with open(SavePath, 'wb') as file:
         file.write(data)
     return True
-
 def DumpModule(PID, ModuleName, SavePath):
     """Save a loaded module as bytes of its virtual image."""
     if not hasattr(ctypes, 'WinDLL'):
@@ -2300,7 +2279,6 @@ def DumpModule(PID, ModuleName, SavePath):
     with open(SavePath, 'wb') as file:
         file.write(data)
     return True
-
 def GetDumpInfo(Path):
     """Validate a WTMEM1 header and return metadata."""
     if not hasattr(ctypes, 'WinDLL'):
@@ -2376,7 +2354,6 @@ def GetDumpInfo(Path):
     if len(header) != 12 or header[:8] != b'WTMEM1\x00\x00':
         raise ValueError('Unknown dump format (expected WTMEM1)')
     return {'Path': os.path.abspath(Path), 'Format': 'WTMEM1', 'Chunks': struct.unpack('<I', header[8:])[0], 'Size': os.path.getsize(Path)}
-
 def WriteMemory(PID, Address, Data):
     """Write bytes-like data to process memory. Return the number of bytes written."""
     if not hasattr(ctypes, 'WinDLL'):
@@ -2468,7 +2445,6 @@ def WriteMemory(PID, Address, Data):
         return written.value
     finally:
         kernel32.CloseHandle(process)
-
 def WriteInt(PID, Address, Value, Size=4, Signed=False):
     """Write an integer using 1, 2, 4, or 8 bytes."""
     if not hasattr(ctypes, 'WinDLL'):
@@ -2542,7 +2518,6 @@ def WriteInt(PID, Address, Value, Size=4, Signed=False):
         raise ValueError('Size must be 1, 2, 4, or 8')
     data = int(Value).to_bytes(Size, 'little', signed=Signed)
     return WriteMemory(PID, Address, data)
-
 def WriteFloat(PID, Address, Value):
     """Write a 32-bit floating-point number."""
     if not hasattr(ctypes, 'WinDLL'):
@@ -2613,7 +2588,6 @@ def WriteFloat(PID, Address, Value):
         kernel32.VirtualProtectEx.argtypes = [wintypes.HANDLE, ctypes.c_void_p, ctypes.c_size_t, wintypes.DWORD, ctypes.POINTER(wintypes.DWORD)]
         kernel32.VirtualProtectEx.restype = wintypes.BOOL
     return WriteMemory(PID, Address, struct.pack('<f', float(Value)))
-
 def WriteString(PID, Address, Value, Encoding='utf-8', NullTerminated=True):
     """Write a string using the specified encoding; append a null byte by default."""
     if not hasattr(ctypes, 'WinDLL'):
@@ -2691,7 +2665,6 @@ def WriteString(PID, Address, Value, Encoding='utf-8', NullTerminated=True):
     if NullTerminated:
         data += b'\x00'
     return WriteMemory(PID, Address, data)
-
 def ProtectMemory(PID, Address, Size, Protection):
     """Change memory-region protection and return the previous protection flag."""
     if not hasattr(ctypes, 'WinDLL'):
@@ -2778,7 +2751,6 @@ def ProtectMemory(PID, Address, Size, Protection):
         return old.value
     finally:
         kernel32.CloseHandle(process)
-
 def AllocMemory(PID, Size, Protection=None):
     """Allocate memory in the process and return the base address."""
     if not hasattr(ctypes, 'WinDLL'):
@@ -2867,7 +2839,6 @@ def AllocMemory(PID, Size, Protection=None):
         return ctypes.cast(address, ctypes.c_void_p).value
     finally:
         kernel32.CloseHandle(process)
-
 def FreeMemory(PID, Address, Size=0, Release=True):
     """Free process memory. Release=True requires Size=0 (_MEM_RELEASE)."""
     if not hasattr(ctypes, 'WinDLL'):
@@ -2960,7 +2931,6 @@ def FreeMemory(PID, Address, Size=0, Release=True):
         return True
     finally:
         kernel32.CloseHandle(process)
-
 def GetPointerSize(PID):
     """Return the target process pointer size in bytes (4 or 8)."""
     if not hasattr(ctypes, 'WinDLL'):
@@ -3036,7 +3006,6 @@ def GetPointerSize(PID):
     if arch in ('x64', 'ARM64'):
         return 8
     raise OSError(f'Cannot determine pointer size for architecture {arch!r}')
-
 def GetPageSize():
     """Return the Windows system page size in bytes."""
     if not hasattr(ctypes, 'WinDLL'):
@@ -3113,7 +3082,6 @@ def GetPageSize():
     info = SYSTEM_INFO()
     kernel32.GetSystemInfo(ctypes.byref(info))
     return int(info.dwPageSize)
-
 def CanReadMemory(PID, Address, Size):
     """Check whether the entire range is in readable committed regions.
 
@@ -3204,7 +3172,6 @@ def CanReadMemory(PID, Address, Size):
             return False
         cursor = min(end, region['BaseAddress'] + region['RegionSize'])
     return True
-
 def ReadMemorySafe(PID, Address, Size):
     """Read memory while handling errors.
 
@@ -3285,7 +3252,6 @@ def ReadMemorySafe(PID, Address, Size):
         return {'Data': data, 'BytesRead': len(data), 'Complete': True, 'Error': None}
     except OSError as exc:
         return {'Data': b'', 'BytesRead': 0, 'Complete': False, 'Error': str(exc)}
-
 def GetMemoryStats(PID):
     """Return summary statistics for the process virtual-memory regions."""
     if not hasattr(ctypes, 'WinDLL'):
@@ -3358,7 +3324,6 @@ def GetMemoryStats(PID):
     regions = GetMemoryMap(PID)
     committed = [r for r in regions if r['State'] == MEM_COMMIT]
     return {'PID': PID, 'RegionCount': len(regions), 'CommittedRegionCount': len(committed), 'ReservedRegionCount': sum((r['State'] == MEM_RESERVE for r in regions)), 'FreeRegionCount': sum((r['State'] == MEM_FREE for r in regions)), 'CommittedBytes': sum((r['RegionSize'] for r in committed)), 'PrivateBytes': sum((r['RegionSize'] for r in committed if r['Type'] == MEM_PRIVATE)), 'MappedBytes': sum((r['RegionSize'] for r in committed if r['Type'] == MEM_MAPPED)), 'ImageBytes': sum((r['RegionSize'] for r in committed if r['Type'] == MEM_IMAGE))}
-
 def ScanModule(PID, ModuleName, Pattern):
     """Find all exact occurrences of Pattern within the specified module image."""
     if not hasattr(ctypes, 'WinDLL'):
@@ -3459,7 +3424,6 @@ def ScanModule(PID, ModuleName, Pattern):
         overlap = data[-(len(pattern) - 1):] if len(pattern) > 1 else b''
         offset += count
     return matches
-
 def DumpRegion(PID, Address, Size, SavePath):
     """Save a memory range in WTMEM1 format, compatible with ReadDump."""
     if not hasattr(ctypes, 'WinDLL'):
@@ -3539,7 +3503,6 @@ def DumpRegion(PID, Address, Size, SavePath):
         file.write(struct.pack('<QI', Address, len(data)))
         file.write(data)
     return {'PID': PID, 'Address': Address, 'Size': len(data), 'Path': os.path.abspath(SavePath), 'Format': 'WTMEM1'}
-
 def ReadDump(Path, Address, Size, DmpFormat=False):
     """Read a range from WTMEM1 or a Windows Minidump (.dmp).
 
