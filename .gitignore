@@ -2,7 +2,7 @@
 *.zip
 *.rar
 *.off
-
+*.pypirc
 
 .idea/
 __pycache__/
