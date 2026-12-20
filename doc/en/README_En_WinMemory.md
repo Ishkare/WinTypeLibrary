@@ -248,7 +248,7 @@ def GetModuleInfo(PID, ModuleName):
 
 ### Returns
 
-`dict | None` — metadata for the matching module, or `None` if no module matches the requested name or path.
+`dict` — metadata for the matching module, or an empty dictionary (`{}`) if no module matches the requested name or path.
 
 ## GetMemoryMap
 
@@ -285,7 +285,7 @@ def GetMemoryInfo(PID, Address):
 
 ### Returns
 
-`dict | None` — information about the region containing the requested address, or `None` when no region information is available.
+`dict` — information about the region containing the requested address, or an empty dictionary (`{}`) when no region information is available.
 
 ## GetProcessArchitecture
 
@@ -303,7 +303,7 @@ def GetProcessArchitecture(PID):
 
 ### Returns
 
-`str` — the detected target architecture label, such as `"x86"` or `"x64"`.
+`str` — the detected target architecture label: `"x86"`, `"x64"`, or `"ARM64"` when detectable.
 
 ## ReadMemory
 

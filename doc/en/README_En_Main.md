@@ -1,105 +1,87 @@
-# English documentation of WinTypeLibrary _(WTL)_
-## **Content**
-- [Describtion](#describtion-wintypelibrary-_wtl_)
-  - [Main Features](#main-features) 
-  - [Project Status](#project-status)
+# WinTypeLibrary (WTL) — Documentation
+
+## Contents
+- [About the project](#about-the-project)
+  - [Main features](#main-features)
+  - [Project status](#project-status)
   - [Requirements](#requirements)
-  - [Documentation](#documentation)
+  - [Installation and usage](#installation-and-usage)
   - [License](#license)
-- [Project Tree](#project-tree)
-- [Docomentation of modules](#modules-documentation)
-- [This library on PyPi](#pypi)
+- [Repository structure](#repository-structure)
+- [Module documentation](#module-documentation)
 
+## About the project
 
+**WinTypeLibrary (WTL)** is a Python library that exposes selected Windows system features through a set of reusable functions and classes built on the Windows API and `ctypes`.
 
+The library is Windows-specific. Its modules cover system and interpreter information, process inspection, process memory operations, Registry access, Windows hooks, and UAC elevation.
 
+### Main features
 
+- **System information** — identify supported Windows versions and the Python interpreter bitness.
+- **Process inspection** — retrieve process identity, architecture, memory counters, CPU times, threads, modules, windows, priority, affinity, and token privileges.
+- **Memory operations** — inspect process memory maps, read and write values, scan memory, and create/read supported dumps.
+- **Windows Registry** — create keys, read/write values, enumerate contents, copy keys and values, and delete entries.
+- **Windows hooks** — receive hook events through a background thread and a thread-safe event queue.
+- **Privilege elevation** — check whether the current process is elevated and request UAC elevation for another process instance.
 
+### Project status
 
-
-## Describtion WinTypeLibrary **_WTL_**
-**WinTypeLibrary (WTL)** is a Python library designed to provide a convenient interface for working with Windows system functionality through the Windows API.
-
-The library aims to simplify common Windows operations by providing reusable Python functions for retrieving system information, managing processes, working with the Windows Registry, and interacting with other system components.
-
-WTL is designed to make Windows-specific functionality easier to use while preserving the flexibility of the underlying Windows API.
-
-### Main Features
-
-- **System Information** — retrieve information about the Windows operating system and system architecture.
-- **Process Management** — obtain process information and perform supported process-related operations.
-- **Windows Registry** — access and manage registry keys and values.
-- **Memory Operations** — inspect and interact with process memory through Windows API functions.
-- **Windows Hooks** — provide functionality for working with Windows hooks.
-- **Privilege Elevation** — request elevated privileges when required by an operation.
-
-### Project Status
-
-WinTypeLibrary is currently under active development. Some modules are stable, while others are still in beta and have not yet been fully tested.
-
-Please check the module documentation and release notes before using individual features.
+The supplied source archive contains the modules documented below. The source code should be treated as the authority for exact behavior. Some Windows API operations depend on process permissions, architecture compatibility, and the target Windows version.
 
 ### Requirements
 
-- Windows operating system
+- Windows. Most exported operations call Win32 APIs and are not available on other operating systems.
 - Python 3.
-- Appropriate permissions for operations that require elevated privileges.
+- Sufficient access rights for the target process, Registry key, or requested system operation.
+- For process-memory work, use a Python interpreter whose bitness is compatible with the target process when required by the Windows API.
 
-### Documentation
+### Installation and usage
 
-Documentation is available in English and Russian. Each module has a separate document describing its purpose, functions, parameters, and usage.
+The source archive contains standalone module files. Place the required `.py` modules in your project or package them together, then import the functions/classes you need.
+
+```python
+from WinInfo import WinVersion, Bits
+from WinProcess import GetByPid, GetPidForName
+from WinMemory import ReadMemory
+
+print(WinVersion(), Bits())
+```
+
+The examples are illustrative: run Windows-specific operations on Windows and handle `OSError`, `ValueError`, `TypeError`, and permission-related exceptions as appropriate.
 
 ### License
 
-WinTypeLibrary is distributed under the MIT License. See the [`LICENSE`](../../LICENSE) file for details.
+The English project README in the supplied archive identifies the project as MIT-licensed. Include the repository's `LICENSE` file when redistributing the project.
 
+## Repository structure
 
+The supplied archives contain these source modules:
 
+```text
+WinTypeLibrary/
+├── Elevate.py
+├── WinHooks.py
+├── WinInfo.py
+├── WinMemory.py
+├── WinProcess.py
+└── WinRegistry.py
+```
 
+## Module documentation
 
+| Module | Purpose | Documentation |
+|---|---|---|
+| `WinInfo.py` | Windows version and Python bitness helpers | [WinInfo](README_En_WinInfo.md) |
+| `WinProcess.py` | Process information and token privileges | [WinProcess](README_En_WinProcess.md) |
+| `WinMemory.py` | Process memory inspection, reading, writing, scanning, and dumps | [WinMemory](README_En_WinMemory.md) |
+| `WinRegistry.py` | Windows Registry operations | [WinRegistry](README_En_WinRegistry.md) |
+| `WinHooks.py` | Windows hook classes and event queue | [WinHooks](README_En_Hooks.md) |
+| `Elevate.py` | UAC elevation helpers | [Elevate](README_En_Elevate.md) |
 
+## Important notes
 
-## Project Tree
-
-- WinType_Repository
-  - [doc](../../doc)
-    - [en](../../doc/en)
-      - [README_En_Main.md](../../doc/en/README_En_Main.md) <- here is en doc _you are alredy here_
-      - [README_En_Elevate.md](../../doc/en/README_En_Elevate.md)
-      - [README_En_Hooks.md](../../doc/en/README_En_Hooks.md)
-      - [README_En_WinInfo.md](../../doc/en/README_En_WinInfo.md)
-      - [README_En_WinMemory.md](../../doc/en/README_En_WinMemory.md)
-      - [README_En_WinProces.md](../../doc/en/README_En_WinProcess.md)
-      - [README_En_WinRegistry.md](../../doc/en/README_En_WinRegistry.md)
-    - [ru](../../doc/ru)
-      - [README_Ru_Main.md](../../doc/ru/README_Ru_Main.md) <- here is ru doc
-      - [README_Ru_Elevate.md](../../doc/ru/README_Ru_Elevate.md)
-      - [README_Ru_Hooks.md](../../doc/ru/README_Ru_Hooks.md)
-      - [README_Ru_WinInfo.md](../../doc/ru/README_Ru_WinInfo.md)
-      - [README_Ru_WinMemory.md](../../doc/ru/README_Ru_WinMemory.md)
-      - [README_Ru_WinProcess.md](../../doc/ru/README_Ru_WinProcess.md)
-      - [README_Ru_WinRegistry.md](../../doc/ru/README_Ru_WinRegistry.md)
-  - [beta](../../src/beta) <- here is beta package **#NON-TESTED**
-  - [src](../../src) <- main project's folder
-    - [dev](../../src/dev) <- develop folder
-      - [WinTypeLibrary_DEV](../../src/dev/WinTypeLibrary) <-DON'D DOWNLOAD THIS PACKAGE it's non beta
-    - [releases](../../src/releases)
-      - [v-1.0.1 x64](../../src/releases/v-1.0.1%20x64)
-        - [.whl](../../src/releases/v-1.0.1%20x64/.whl) <- ready-made lib for pip install
-        - [raw](../../src/releases/v-1.0.1%20x64/raw) <- raw version without .whl _only .py files_
-    - [beta](../../src/beta) <- packages in testing
-      - now nothing here
-  - [LICENSE](../../LICENSE) <- MIT license
-## Modules documentation
-
-- [Elevate.py](README_En_Elevate.md)
-- [Hooks.py](README_En_Hooks.md)
-- [WinInfo.py](README_En_WinInfo.md)
-- [WinMemory.py](README_En_WinMemory.md)
-- [WinProces.py](README_En_WinProcess.md)
-- [WinRegistry.py](README_En_WinRegistry.md)
-
-### PyPi
-
-**_Currentry, there are no releases of this library on PyPi_**
-
+- The library is not a cross-platform abstraction. Importing behavior may vary by module, but actual Windows API operations require Windows.
+- Reading or writing another process's memory can fail because of access restrictions, protected processes, architecture mismatch, or changing memory mappings.
+- Registry modifications and process-memory writes can affect system stability. Verify paths, addresses, sizes, and permissions before calling these functions.
+- Hook types have different Windows requirements. In particular, low-level keyboard and mouse hooks are the most practical global input hooks; several other hook types require a native DLL, and journal hooks are unsupported on Windows 11 and later.
